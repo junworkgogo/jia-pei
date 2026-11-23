@@ -6,8 +6,9 @@
 <title>JAI配咒語</title>
 <meta name="description" content="選擇門片、衣櫃與玻璃門的呈現方式，即時組合專屬家配提示詞，複製後搭配 2D 平面圖交給 AI 生圖工具使用。">
 <link rel="icon" type="image/svg+xml" sizes="any" href="./favicon-smile-20261112.svg?v=2">
-<link rel="stylesheet" href="./style.css?v=20261118-compare2">
-<link rel="stylesheet" href="./option-motion.css?v=20261116-1"></head>
+<link rel="stylesheet" href="./style.css?v=20261123-annotator1">
+<link rel="stylesheet" href="./option-motion.css?v=20261116-1">
+<link rel="stylesheet" href="./annotator.css?v=20261123-3"></head>
 <body>
   <header class="site-header">
     <a class="brand" href="#" aria-label="JAI配咒語首頁"><span>JAI配咒語</span><span class="brand-note">PROMPT STUDIO</span></a>
@@ -60,7 +61,7 @@
         <dl class="selection-summary"><div><dt>生圖工具</dt><dd id="summary-tool"></dd></div><div><dt>出圖方式</dt><dd id="summary-mode"></dd></div><div><dt>視角</dt><dd id="summary-angle"></dd></div><div><dt>房門</dt><dd id="summary-door"></dd></div><div><dt>衣櫃表現</dt><dd id="summary-wardrobe"></dd></div><div id="summary-clothing-row"><dt>衣物細節</dt><dd id="summary-clothing"></dd></div><div><dt>乾濕分離玻璃門</dt><dd id="summary-glass"></dd></div></dl>
         <div class="included-rule"><span aria-hidden="true">✓</span> 已包含格局、門窗與物件配置保留規則</div>
         <div class="prompt-details"><button type="button" id="view-prompt" class="prompt-trigger" aria-haspopup="dialog" aria-controls="prompt-dialog">查看完整咒語<span aria-hidden="true">開啟視窗 ↗</span></button></div>
-        <div class="preview-bottom"><div class="prompt-meta"><span>標準規則 v1.1 · 全文複製</span><span id="char-count"></span></div><div class="output-actions"><button type="button" class="secondary compare-btn" id="open-compare">疊圖比對</button><button class="primary" id="copy"><svg viewBox="0 0 20 20" aria-hidden="true"><rect x="7" y="6" width="9" height="11" rx="2"/><path d="M12 6V3H4v11h3"/></svg><span>複製完整咒語</span></button></div></div>
+        <div class="preview-bottom"><div class="prompt-meta"><span>標準規則 v1.1 · 全文複製</span><span id="char-count"></span></div><div class="output-actions"><button type="button" class="secondary annotator-btn" id="open-annotator">圖片標註</button><button class="primary" id="copy"><svg viewBox="0 0 20 20" aria-hidden="true"><rect x="7" y="6" width="9" height="11" rx="2"/><path d="M12 6V3H4v11h3"/></svg><span>複製完整咒語</span></button></div></div>
         <p class="usage-note" id="usage-note">每次搭配一張單層平面圖；透天可改選「多層分開」。</p><button class="text-button demo-link" id="show-demo">查看多樓層使用示範 ↗</button>
       </section>
     </div>
@@ -91,24 +92,21 @@
     <button class="primary close-help">開始設定</button>
   </dialog>
   <dialog id="reset-dialog" aria-labelledby="reset-title"><h2 id="reset-title">恢復標準版？</h2><p>目前選項將回到初始值。已儲存的設定仍會保留，重新開啟網站時會載入。</p><div class="dialog-actions"><button id="cancel-reset" class="secondary">保留目前設定</button><button id="confirm-reset" class="primary">恢復標準版</button></div></dialog>
-<dialog id="compare-dialog" class="compare-dialog" aria-labelledby="compare-title">
-    <button type="button" class="close-dialog" id="close-compare" aria-label="關閉疊圖比對">×</button>
-    <h2 id="compare-title">疊圖比對</h2>
-    <div class="compare-inputs">
-      <label class="compare-file"><span>原圖</span><input type="file" id="cmp-file-base" accept="image/*"><b id="cmp-name-base">選擇圖片</b></label>
-      <label class="compare-file"><span>生成圖</span><input type="file" id="cmp-file-top" accept="image/*"><b id="cmp-name-top">選擇圖片</b></label>
-    </div>
-    <div class="compare-stage" id="compare-stage" data-mode="overlay"><img id="cmp-base" alt="原圖" hidden><img id="cmp-top" alt="生成圖" hidden draggable="false"><p class="compare-empty" id="compare-empty">選好兩張圖後，會疊在這裡</p></div>
-    <div class="compare-controls">
-      <div class="compare-mode" role="radiogroup" aria-label="比對方式"><label><input type="radio" name="cmp-mode" value="overlay" checked>疊圖</label><label><input type="radio" name="cmp-mode" value="side">並排</label></div>
-      <label class="compare-range">透明度<input type="range" id="cmp-opacity" min="0" max="100" value="50"></label>
-      <label class="compare-range">縮放<input type="range" id="cmp-scale" min="50" max="200" value="100"></label>
-      <button type="button" class="text-button" id="cmp-reset">重設位置</button>
-    </div>
-    <p class="compare-note">拖曳生成圖可對齊；圖片不會上傳。</p>
-  </dialog>
-<script defer src="./app.js?v=20261118-compare2"></script>
-<script defer src="./option-motion.js?v=20261116-scope"></script></body>
+<dialog id="annotator" aria-labelledby="ann-title">
+  <header class="ann-header"><div><h2 id="ann-title">圖片標註</h2><p>上傳原圖，框出空間，再把標註交給 AI。</p></div><button class="secondary" id="ann-close" aria-label="關閉圖片標註">關閉</button></header>
+  <div class="ann-toolbar">
+    <label class="secondary ann-upload">上傳原圖<input type="file" id="ann-file" accept="image/png,image/jpeg,image/webp"></label>
+    <button class="secondary" id="ann-undo" disabled>復原</button><button class="secondary" id="ann-redo" disabled>重做</button>
+    <button class="secondary" id="ann-minus" disabled aria-label="縮小圖片">−</button><output id="ann-zoom">100%</output><button class="secondary" id="ann-plus" disabled aria-label="放大圖片">＋</button><button class="secondary" id="ann-fit" disabled>符合畫面</button><button class="secondary" id="ann-pan" disabled aria-pressed="false">移動畫布</button>
+  </div>
+  <div class="ann-layout"><div><div id="ann-stage" tabindex="0" aria-label="圖片標註畫布，拖曳新增矩形，按住空白鍵拖動畫布"><canvas id="ann-canvas"></canvas><p id="ann-empty">拖放 PNG、JPG 或 WebP 到這裡<br>或按「上傳原圖」開始</p></div><p class="ann-hint" id="ann-hint">拖曳新增方框（可畫在其他方框裡）· 拖曳邊線或標籤移動 · 拖曳角點調整大小 · 點方框修改 · 滾輪縮放 · 按住空白鍵或用「移動畫布」拖動</p></div>
+  <aside class="ann-sidebar"><h3>空間標註 <span id="ann-count">0</span></h3><p id="ann-list-empty">畫好方框後，自動選擇空間名稱。</p><div id="ann-list"></div>
+  <div class="ann-exports"><button class="primary" id="ann-export" disabled>下載標註 PNG</button><button class="secondary" id="ann-copy" disabled>複製 AI 說明</button></div><p id="ann-status" role="status" aria-live="polite">圖片僅在此瀏覽器處理，不會上傳。</p></aside></div>
+</dialog>
+<dialog id="ann-editor" aria-labelledby="ann-editor-title"><form id="ann-edit-form"><h2 id="ann-editor-title">這裡是什麼空間？</h2><div id="ann-presets"></div><label>名稱<input id="ann-name" type="text" maxlength="60" required placeholder="選擇空間或自訂名稱"></label><label>補充說明<textarea id="ann-note" maxlength="500" rows="3" placeholder="例如：這是衣櫃，不是牆壁"></textarea></label><div class="ann-edit-actions"><button type="button" class="secondary" id="ann-cancel">取消</button><button type="button" class="secondary" id="ann-delete">刪除</button><button class="primary" type="submit">儲存標註</button></div></form></dialog>
+<dialog id="ann-copy-dialog"><h2>AI 標註說明</h2><p>請選取下方文字複製。</p><textarea id="ann-copy-text" rows="12" readonly aria-label="AI 標註說明"></textarea><button class="secondary" id="ann-copy-close">關閉</button></dialog>
+<script defer src="./app.js?v=20261123-annotator1"></script>
+<script defer src="./option-motion.js?v=20261116-scope"></script><script defer src="./annotator.js?v=20261123-6"></script></body>
 </html>
 
 
