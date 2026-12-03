@@ -101,3 +101,10 @@ html:has(dialog[open]){overflow:hidden}
 .prompt-dialog-note:empty{display:none}
 .output-actions .annotator-btn{flex:0 0 auto;padding:13px 20px;font-size:13px}@media(min-width:761px){.preview{max-height:calc(100vh - 48px);overflow:auto;scrollbar-width:thin}}
 @media(min-width:761px){.preview-bottom{position:sticky;bottom:-18px;background:#fff;padding-bottom:16px;margin-bottom:-2px;z-index:2}}
+
+/* Four camera options, including the strict isometric reference. */
+.angle-grid{grid-template-columns:repeat(2,minmax(0,1fr))}
+.angle-grid .choice-visual .choice-img{object-fit:contain;background:#fff}
+.angle-grid .choice strong{font-size:12px}
+.angle-grid .choice small{font-size:11px}
+@media(max-width:760px){.angle-grid{gap:8px}.angle-grid .choice{padding:9px}.angle-grid .image-label{font-size:9px;padding:3px 5px}}

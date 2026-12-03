@@ -1,7 +1,7 @@
 'use strict';
 // The builder is pure so every combination can be checked without a browser.
 const DEFAULTS = Object.freeze({tool:'gpt',mode:'single',doors:'remove',wardrobe:'open',density:'full',clothes:'natural',glass:'closed',style:'original',wall:'original',wood:'original',floor:'original',angle:'iso',background:'original',light:'original',project:'',confirmed:'',extra:''});
-const OPTIONS = {tool:['gpt','magnific','higgsfield','other'],mode:['single','multi'],doors:['remove','keep'],wardrobe:['open','closed'],density:['full','moderate'],clothes:['natural','neutral','monochrome'],glass:['closed','original'],style:['original','modern','warm','hotel','japandi'],wall:['original','dark','light'],wood:['original','light','medium','dark'],floor:['original','wood','stone'],angle:['original','top','iso','low'],background:['original','white','gray','cream'],light:['original','soft','studio']};
+const OPTIONS = {tool:['gpt','magnific','higgsfield','other'],mode:['single','multi'],doors:['remove','keep'],wardrobe:['open','closed'],density:['full','moderate'],clothes:['natural','neutral','monochrome'],glass:['closed','original'],style:['original','modern','warm','hotel','japandi'],wall:['original','dark','light'],wood:['original','light','medium','dark'],floor:['original','wood','stone'],angle:['original','top','iso','low','isometric'],background:['original','white','gray','cream'],light:['original','soft','studio']};
 function normalizeSettings(raw) {
   const result={...DEFAULTS};
   if (!raw || typeof raw!=='object' || Array.isArray(raw)) return result;
@@ -49,7 +49,7 @@ function buildPrompt(raw) {
   parts.push('【室外冷氣機】\n圖面上標示「AC」的位置，一律是室外冷氣機，不是室內冷氣。依原圖位置建立實體室外冷氣機；「AC」字樣只是標示，不出現在成品中。');
   parts.push('【顯示方式】\n移除屋頂以看見室內。'+(s.wardrobe==='open'?'衣櫃與掛衣區採敞頂表現，讓整排衣物完整可見；鞋櫃與其他收納櫃保留完整、不透明的木質頂板。':'衣櫃、鞋櫃與其他收納櫃均保留完整、不透明的木質頂板及關閉門片。')+'\n\n製圖輔助線、尺寸線、文字、X 記號、非實體對角線及開門圓弧均不出現在成品中；實際物件的接縫、材質分界與邊界仍須保留。');
   parts.push('【材質、配色與光線】\n地坪、牆面、家具與櫃體的顏色和材質，依原圖的著色與圖例轉換：原圖有上色時（例如木地板紋路、磁磚格線、石材色塊、家具顏色），照原圖的色系與材質呈現，並保留原圖的地坪分區；原圖為黑白線稿時，採中性、自然的材質。不額外改變風格，也不加入原圖沒有的擺飾、地毯或植栽。\n\n光線一律為白天的自然光，陰影柔和、方向一致。不出現夜景、室內燈光效果或戲劇化的光影。');
-  const angles={top:'【視角】\n採垂直正上方俯視（90°），保持原圖上下左右方向，完整呈現全戶。',iso:'【視角】\n採室內 3D 剖面鳥瞰（dollhouse cutaway），以等角／軸測風格（isometric / axonometric style）與正交投影（orthographic projection）呈現。鏡頭位於戶型斜上方，約 45° 向下俯視，同時看見地面與牆面立體厚度；此角度為俯視方向，不要求嚴格數學等角。以原圖下方為前景，保持格局與物件的相對位置，不鏡像、不旋轉戶型配置。完整呈現整個戶型與所有原有家具、設備、陽台及外牆輪廓，四周保留留白，不裁切任何空間或物件。移除屋頂與天花板，保留內部隔間、牆體厚度、門窗開口及家具；僅將靠近鏡頭且遮擋室內的外牆以剖切方式降低高度，不刪除、移動或重新配置隔間。所有平行邊線保持平行，遠近物件維持一致比例，無消失點、無近大遠小、無廣角或魚眼透視變形。',low:'【視角】\n採約 30° 的低角度鳥瞰，鏡頭位於原圖下方、朝上方看，讓牆面高度與家具立面更明顯，保持原圖上下左右方向與物件的相對位置，完整呈現全戶，不裁切任何物件。靠近鏡頭一側的外牆以剖切方式降低高度，但不刪除或移動牆體。'};
+  const angles={isometric:"【3D 相機視角與構圖】\n採用標準等角軸測鳥瞰視角（Isometric Bird’s-eye View），使用正交投影（Orthographic Projection）。\n\n- 水平旋轉角為 45°。\n- 相機俯視角為 35.264°（相對水平面）。\n- 從建築左前方上空斜向俯視。\n- 建築整體呈現菱形構圖，而非微幅傾斜的矩形。\n- 玄關位於畫面下方中央，客廳位於左側，廚房位於右下側。\n- 建築兩組水平軸線分別呈現約正負 30° 的斜線。\n- 建築垂直線保持垂直且相互平行。\n- 清楚呈現牆體高度、厚度、家具立體感及空間深度。\n\n禁止使用接近垂直的正俯視視角，禁止僅將平面圖旋轉或傾斜。\n\n採用純白背景、自然柔和陰影、真實建築材質及高品質房地產 3D 家配圖渲染效果。\n\n嚴格保留原始建築格局、尺寸比例、牆體、門窗、家具、設備、平台與鏤空區域，僅改變 3D 相機觀看角度。\n上述空間方位以相機構圖達成，不得為符合方位而移動、鏡像或重排原始格局；若原圖無法同時符合所有畫面方位，以保留原始配置為優先。門片、衣櫃與玻璃門仍依本次各自選項呈現。",top:'【視角】\n採垂直正上方俯視（90°），保持原圖上下左右方向，完整呈現全戶。',iso:'【視角】\n採室內 3D 剖面鳥瞰（dollhouse cutaway），以等角／軸測風格（isometric / axonometric style）與正交投影（orthographic projection）呈現。鏡頭位於戶型斜上方，約 45° 向下俯視，同時看見地面與牆面立體厚度；此角度為俯視方向，不要求嚴格數學等角。以原圖下方為前景，保持格局與物件的相對位置，不鏡像、不旋轉戶型配置。完整呈現整個戶型與所有原有家具、設備、陽台及外牆輪廓，四周保留留白，不裁切任何空間或物件。移除屋頂與天花板，保留內部隔間、牆體厚度、門窗開口及家具；僅將靠近鏡頭且遮擋室內的外牆以剖切方式降低高度，不刪除、移動或重新配置隔間。所有平行邊線保持平行，遠近物件維持一致比例，無消失點、無近大遠小、無廣角或魚眼透視變形。',low:'【視角】\n採約 30° 的低角度鳥瞰，鏡頭位於原圖下方、朝上方看，讓牆面高度與家具立面更明顯，保持原圖上下左右方向與物件的相對位置，完整呈現全戶，不裁切任何物件。靠近鏡頭一側的外牆以剖切方式降低高度，但不刪除或移動牆體。'};
   if(angles[s.angle]) parts.push(angles[s.angle]+(multi?'所有樓層使用同一視角。':''));
   const visual=[];
   const style={modern:'室內採現代簡約風格，以簡潔材質與克制配色呈現。',warm:'室內採暖木自然風格，以溫潤木質與柔和中性色呈現。',hotel:'室內採高端飯店風格，以細緻質感與沉穩配色呈現。',japandi:'室內採日式侘寂風格，以低彩度、自然肌理與簡潔材質呈現。'};
@@ -58,7 +58,7 @@ function buildPrompt(raw) {
   const floor={wood:'公共區與臥室採淺木地板；廚房與浴室保留原有適用材質及分區。',stone:'公共區採淺色石材、臥室採木地板；廚房與浴室保留原有適用材質及分區。'};
     const background={white:'畫面背景採純白色。',gray:'畫面背景採淺灰色。',cream:'畫面背景採暖米白色。'};
   const light={soft:'以柔和自然光與細緻陰影表現物件體積。',studio:'以均勻棚拍光與清晰物件邊界表現，不加入實際燈具。'};
-  for(const [key,map] of Object.entries({style,wall,wood,floor,background,light})) if(map[s[key]]) visual.push(map[s[key]]);
+  for(const [key,map] of Object.entries({style,wall,wood,floor,background,light})) if(map[s[key]] && !(s.angle==='isometric' && (key==='background'||key==='light'))) visual.push(map[s[key]]);
   if(visual.length) parts.push('【材質與畫面】\n'+visual.join('\n')+'\n以上只調整材質、配色與光線，不增減家具、擺飾或植栽，不改變建築與物件的位置、尺寸、數量或朝向。保留原有接縫、材質分界與區域邊界。');
   if(s.confirmed.trim())parts.push('【使用者已確認的區域資訊】\n'+s.confirmed.trim()+'\n以上已確認項目直接沿用，不必重複詢問；其他未確認區域不得據此類推。若文字與原圖或設定衝突，先指出具體位置並詢問，不自行變更格局或物件。');
   if(s.extra.trim())parts.push('【使用者補充偏好】\n'+s.extra.trim()+'\n補充偏好不覆蓋格局與物件配置規則；若與其他設定衝突，先提出具體衝突請我確認，不擅自套用。');
@@ -90,7 +90,7 @@ if(typeof document!=='undefined'){
     $('summary-clothing').textContent=(state.density==='full'?'飽滿連續':'適中留白')+' · '+({natural:'自然配色',neutral:'米白與大地色',monochrome:'黑白灰'}[state.clothes]);
     $('summary-glass').textContent=state.glass==='closed'?'完全關閉':'保留原圖狀態';
     const toolName={gpt:'GPT',magnific:'Magnific',higgsfield:'Higgsfield',other:'其他'}[state.tool];
-    const angleName={original:'不指定',top:'正俯視 90°',iso:'3D 剖面鳥瞰 45°',low:'低角度 30°'}[state.angle];
+    const angleName={original:'不指定',top:'正俯視 90°',iso:'3D 剖面鳥瞰 45°',low:'低角度 30°',isometric:'標準等角軸測鳥瞰 35.264°'}[state.angle];
     $('tag-tool').textContent=toolName;$('tag-mode').textContent=state.mode==='multi'?'多層分開':'單層一張';$('tag-angle').textContent=angleName;
     $('summary-tool').textContent=toolName+(state.tool==='gpt'?'，不確定處會先問你':'，一次出圖、不提問');
     $('summary-mode').textContent=state.mode==='multi'?'多層分開，並排輸出':'單層一張';
